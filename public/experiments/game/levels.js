@@ -5,7 +5,8 @@ const pickup = (x, y = ground - 45) => ({ x, y });
 const enemy = (x, type = 'bug') => ({ x, y: ground - 34, type });
 const platform = (x, y, w = 150) => ({ x, y, w, h: 20 });
 const sign = (x) => ({ x });
-const door = (x, kind, goal = false) => ({ x, kind, goal });
+// `room`: a goal door that still opens a room (instead of dropping a reward).
+const door = (x, kind, goal = false, room = false) => ({ x, kind, goal, room });
 const feature = (x) => ({ x });
 const crate = (x, kind) => ({ x, kind });
 const task = (x, kind) => ({ x, kind });
@@ -55,7 +56,7 @@ export const LEVELS = [
     cloud: { x: 560, w: 700 },
     crates: [crate(640, 'react'), crate(790, 'vue'), crate(940, 'angular'), crate(1090, 'jquery'), crate(1240, 'svelte')],
     ecosystem: ['REDUX', 'SAGA', 'ROUTER', 'FORMS', 'TABLES', 'ADMIN'],
-    doors: [door(2050, 'servers'), door(2650, 'friday', true)]
+    doors: [door(2050, 'servers'), door(2650, 'friday', true, true)]
   },
   {
     id: 'scope', length: 2700, theme: theme(PALETTE.amber), required: 0, boss: true, events: true,
@@ -63,11 +64,27 @@ export const LEVELS = [
     features: [feature(560), feature(900), feature(1220), feature(1560)]
   },
   {
-    id: 'async', length: 3450, theme: theme(), required: 4,
-    signs: [sign(350), sign(950), sign(1550), sign(2200)], pickups: [pickup(650), pickup(1300), pickup(2050), pickup(2750)], enemies: [enemy(1100, 'ambiguity'), enemy(2400, 'ambiguity')], platforms: [platform(1200, 350), platform(1950, 335)]
+    // Teammates sleep in other time zones. Ping first (nobody answers), collect the three handoff pieces,
+    // then send the note at the terminal: a vague note builds the bridge crooked, a clear one builds it right.
+    id: 'async', length: 3300, theme: theme(), required: 0, events: true,
+    signs: [], pickups: [], enemies: [], platforms: [],
+    slack: { x: 520 },
+    notes: ['what', 'why', 'done'].map((kind, i) => ({ x: 900 + i * 240, kind })),
+    terminal: { x: 1640 },
+    gap: { x: 1880, w: 360 },
+    zones: ['india', 'egypt', 'europe', 'uruguay', 'nigeria'],
+    daily: { x: 2760 }
   },
   {
-    id: 'ai', length: 3900, theme: theme(), required: 3,
-    signs: [sign(400), sign(1250), sign(2050), sign(2900)], pickups: [pickup(950), pickup(1850), pickup(2750)], enemies: [enemy(650, 'slop'), enemy(1450, 'slop'), enemy(2300, 'slop'), enemy(3050, 'slop')], platforms: [platform(850, 350), platform(1750, 345), platform(2650, 340)]
+    // An AI companion generates a bridge. Context before generating means less slop; review finds the rest,
+    // regenerate fixes it, and only the player commits. Then YesLawyer (RAG) and Ubiko (listing text, room restyle).
+    id: 'ai', length: 4300, theme: theme(), required: 0, events: true,
+    signs: [], pickups: [], enemies: [], platforms: [],
+    context: ['goal', 'constraints', 'examples'].map((kind, i) => ({ x: 760 + i * 150, kind })),
+    gaps: [{ x: 1250, w: 400 }, { x: 3050, w: 300, labels: ['API', 'MIGRATION', 'TESTS'], sensitive: 1 }],
+    rag: { x: 1900 },
+    zoneB: 2400,
+    rules: { x: 2700 },
+    ubiko: { x: 3550 }
   }
 ];

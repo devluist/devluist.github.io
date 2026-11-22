@@ -4,9 +4,11 @@ import { mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { translations } from '../public/i18n.js';
 
+const outputRoot = resolve(process.argv[2] || 'public');
+
 for (const language of ['en', 'es']) {
   const content = translations[language].cv;
-  const output = resolve(`public${content.pdfPath}`);
+  const output = resolve(outputRoot, `.${content.pdfPath}`);
   await mkdir(dirname(output), { recursive: true });
 
   const doc = new PDFDocument({
@@ -61,10 +63,11 @@ for (const language of ['en', 'es']) {
     doc.moveDown(0.2);
   }
 
-  function compactRole(title, summary) {
+  function compactRole(title, date, summary) {
     space(38);
     doc.moveDown(0.25);
     doc.font('Helvetica-Bold').fontSize(8.8).fillColor(colors.ink).text(title, { width, lineGap: 1 });
+    if (date) doc.font('Helvetica-Oblique').fontSize(7.2).fillColor(colors.muted).text(date, { width, lineGap: 1 });
     text(summary, { size: 8.25 });
   }
 
@@ -91,7 +94,7 @@ for (const language of ['en', 'es']) {
   heading(content.productsTitle);
   for (const product of content.products) role(product.title, product.date, product.summary, product.bullets);
   heading(content.earlierTitle);
-  for (const item of content.earlier) compactRole(item.title, item.summary);
+  for (const item of content.earlier) compactRole(item.title, item.date, item.summary);
   text(content.additional, { size: 8.25 });
   heading(content.skillsTitle);
   for (const [label, value] of content.skills) {

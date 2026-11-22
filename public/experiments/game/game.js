@@ -94,6 +94,9 @@ function begin(index, withSound = narration.enabled, preserveInput = false, auto
   $('#touch-controls').hidden = false;
   $('#caption').hidden = true;
   $('#toast').hidden = true;
+  // buffer this chapter's lines and the next one's, so no line waits on a fetch
+  narration.preload(levels[index].story?.cues);
+  narration.preload(levels[index + 1]?.story?.cues);
   game.start(levels[index], index);
   $('#game-canvas').focus({ preventScroll: true });
 }
@@ -115,16 +118,23 @@ function showLesson(index, stats) {
   $('#lesson-text').textContent = level.lesson;
   $('#lesson-proof').textContent = level.lessonProof || '';
   const result = $('#lesson-result');
-  result.hidden = !level.featureLabels && level.id !== 'hire' && level.id !== 'production' && level.id !== 'softour';
+  result.hidden = !level.featureLabels && level.id !== 'hire' && level.id !== 'production' && level.id !== 'softour' && level.id !== 'async' && level.id !== 'ai';
   if (level.featureLabels) {
     const count = stats.features || 0;
-    result.textContent = count ? translate('lessonFeatures', { count, S: count === 1 ? '' : (getLanguage() === 'es' ? 'es' : 's') }) : translate('lessonClean');
+    if (game.autoplay) result.textContent = translate('lessonDemo');
+    else result.textContent = count ? translate('lessonFeatures', { count, S: count === 1 ? '' : (getLanguage() === 'es' ? 'es' : 's') }) : translate('lessonClean');
   } else if (level.id === 'hire') {
     result.textContent = translate(stats.early ? 'lessonBuiltFirst' : 'lessonResearchFirst');
   } else if (level.id === 'softour') {
     const count = stats.blocked || 0;
     const plural = count === 1 ? '' : (getLanguage() === 'es' ? 's' : 's');
     result.textContent = count ? translate('lessonBlocked', { count, S: plural }) : translate('lessonNeverBlocked');
+  } else if (level.id === 'async') {
+    const count = stats.vague || 0;
+    result.textContent = count ? translate('lessonVague', { count, S: count === 1 ? '' : 's' }) : translate('lessonClearFirst');
+  } else if (level.id === 'ai') {
+    const count = stats.fell || 0;
+    result.textContent = count ? translate('lessonAiFell', { count, S: count === 1 ? '' : 's', T: count === 1 ? 'vez' : 'veces' }) : translate('lessonAiReviewed');
   } else if (level.id === 'production') {
     const password = translate('lessonRansom');
     const react = translate(stats.pickedReact ? 'lessonReact' : 'lessonOther');
@@ -219,6 +229,7 @@ function updateStartButtons() {
 }
 
 function openChapters() { renderChapters(); $('#chapters-dialog').showModal(); }
+function openTranscript() { $('#transcript-dialog').showModal(); }
 
 $('#start-sound').addEventListener('click', () => begin(progress.unlocked, true));
 $('#start-muted').addEventListener('click', () => begin(progress.unlocked, false, false, false));
@@ -233,6 +244,7 @@ $('#restart-button').addEventListener('click', () => begin(game.levelIndex));
 $('#retry-button').addEventListener('click', () => begin(game.levelIndex));
 $('#sound-button').addEventListener('click', () => {
   narration.setEnabled(!narration.enabled);
+  narration.preload(levels[game.levelIndex]?.story?.cues);
   if (narration.enabled && game.paused === false) narration.resume();
 });
 $('#motion-button').addEventListener('click', () => {
@@ -241,7 +253,11 @@ $('#motion-button').addEventListener('click', () => {
   updateMotionButton();
   saveProgress();
 });
-$('#transcript-button').addEventListener('click', () => $('#transcript-dialog').showModal());
+$('#caption-replay').addEventListener('click', () => narration.replay());
+$('#sound-hint-body').addEventListener('click', () => narration.setEnabled(true));
+$('#sound-hint-close').addEventListener('click', () => narration.dismissHint());
+$('#start-transcript-button').addEventListener('click', openTranscript);
+$('#transcript-button').addEventListener('click', openTranscript);
 $('#pause-chapters-button').addEventListener('click', openChapters);
 $('#chapters-button').addEventListener('click', openChapters);
 $('#replay-button').addEventListener('click', openChapters);

@@ -4,19 +4,40 @@ export class Narration {
   constructor() {
     this.enabled = false;
     this.audio = null;
-    this.utterance = null;
     this.queue = [];
+    this.cache = new Map();
     this.captionTime = 0;
     this.current = null;
-    this.playbackToken = 0;
     this.caption = document.querySelector('#caption');
     this.captionText = document.querySelector('#caption-text');
+    try { this.hintDismissed = localStorage.getItem('lt-sound-hint-dismissed') === '1'; } catch { this.hintDismissed = false; }
+  }
+
+  // Remembers the dismissal like the header's game hint, so it never nags twice.
+  dismissHint() {
+    this.hintDismissed = true;
+    try { localStorage.setItem('lt-sound-hint-dismissed', '1'); } catch {}
+    this.updateLabels();
   }
 
   updateLabels() {
     const button = document.querySelector('#sound-button');
-    button.textContent = t(this.enabled ? 'game.soundOn' : 'game.soundOff');
+    button.classList.toggle('is-on', this.enabled);
+    button.classList.toggle('is-off', !this.enabled);
+    button.setAttribute('aria-pressed', String(this.enabled));
+    const label = button.querySelector('.sound-label');
+    if (label) label.textContent = t(this.enabled ? 'game.soundOn' : 'game.soundOff');
     button.setAttribute('aria-label', t(this.enabled ? 'game.narrationOff' : 'game.narrationOn'));
+    this.updateReplay();
+  }
+
+  // Re-plays the line on screen, so a missed cue is always one tap away.
+  replay() {
+    if (!this.current) return false;
+    if (!this.enabled) this.setEnabled(true);
+    this.captionTime = Math.max(this.captionTime, 3.5);
+    this.playCurrent();
+    return true;
   }
 
   setEnabled(enabled) {
@@ -43,66 +64,61 @@ export class Narration {
   next() {
     this.stopAudio();
     this.current = this.queue.shift() || null;
-    if (!this.current) { this.caption.hidden = true; return; }
+    if (!this.current) { this.caption.hidden = true; this.syncCaptionLayout(); this.updateReplay(); return; }
     this.captionText.textContent = this.current.text;
     this.caption.hidden = false;
+    this.syncCaptionLayout();
     this.captionTime = Math.max(3.5, this.current.text.split(/\s+/).length / 2.7);
     if (this.enabled) this.playCurrent();
+    this.updateReplay();
   }
 
+  // The replay button belongs to the line on screen; the sound nudge only appears while muted.
+  updateReplay() {
+    const replay = document.querySelector('#caption-replay');
+    if (replay) {
+      replay.hidden = !this.current;
+      replay.setAttribute('aria-label', t('game.replayLine'));
+      replay.title = t('game.replayLine');
+    }
+    const hint = document.querySelector('#sound-hint');
+    if (hint) hint.hidden = this.enabled || this.hintDismissed;
+  }
+
+  // Pre-generated MP3s only. A missing file just leaves the caption on screen for its reading time.
   playCurrent() {
-    const language = getLanguage();
-    const path = `/experiments/game/audio/${language}/${this.current.id}.mp3`;
-    // Missing pre-generated audio (e.g. new lines) falls back to the browser voice.
-    this.playAudio(path, () => this.speakCurrent());
+    const audio = this.clip(this.current.id);
+    this.audio = audio;
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
   }
 
-  playAudio(path, fallback) {
-    const token = ++this.playbackToken;
-    this.audio = new Audio(path);
-    this.audio.volume = 0.9;
-    let fellBack = false;
-    const useFallback = () => {
-      if (!fallback || fellBack || token !== this.playbackToken || !this.enabled) return;
-      fellBack = true;
-      this.stopAudio();
-      fallback();
-    };
-    this.audio.addEventListener('loadedmetadata', () => { this.captionTime = this.audio.duration + .75; });
-    this.audio.addEventListener('ended', () => { this.captionTime = Math.min(this.captionTime, .4); });
-    this.audio.addEventListener('error', useFallback);
-    this.audio.play().catch(useFallback);
+  // One cached <audio> per cue and language, so a line starts without a fetch or decode.
+  clip(id) {
+    const key = `${getLanguage()}/${id}`;
+    let audio = this.cache.get(key);
+    if (audio) return audio;
+    audio = new Audio(`/experiments/game/audio/${key}.mp3`);
+    audio.preload = 'auto';
+    audio.volume = 0.9;
+    audio.addEventListener('playing', () => { if (this.audio === audio && audio.duration) this.captionTime = audio.duration - audio.currentTime + .75; });
+    audio.addEventListener('ended', () => { if (this.audio === audio) this.captionTime = Math.min(this.captionTime, .4); });
+    this.cache.set(key, audio);
+    return audio;
   }
 
-  speakCurrent() {
-    if (!('speechSynthesis' in window) || !this.current) return;
-    const language = getLanguage();
-    const token = ++this.playbackToken;
-    // Spoken-only respelling (captions keep the real word); mirrors scripts/generate-narration.py.
-    const spoken = language === 'es' ? this.current.text.replace(/Python/g, 'Páiton') : this.current.text;
-    const utterance = new SpeechSynthesisUtterance(spoken);
-    const voices = window.speechSynthesis.getVoices();
-    utterance.voice = language === 'es'
-      ? voices.find(voice => /^es-(VE|419)/i.test(voice.lang)) || voices.find(voice => voice.lang.toLowerCase().startsWith('es')) || null
-      : voices.find(voice => /^en-US/i.test(voice.lang)) || voices.find(voice => voice.lang.toLowerCase().startsWith('en')) || null;
-    utterance.lang = utterance.voice?.lang || (language === 'es' ? 'es-ES' : 'en-US');
-    utterance.rate = .96;
-    utterance.volume = .9;
-    utterance.addEventListener('end', () => {
-      if (token === this.playbackToken) this.captionTime = Math.min(this.captionTime, .4);
-    });
-    utterance.addEventListener('error', () => {
-      if (token === this.playbackToken) this.captionTime = Math.max(4, this.current.text.split(/\s+/).length / 2.7);
-    });
-    this.utterance = utterance;
-    window.speechSynthesis.speak(utterance);
+  // Warms the cache for a chapter's cues (called on chapter load, for this chapter and the next).
+  preload(cues = []) {
+    if (!this.enabled) return;
+    for (const cue of cues) this.clip(cue.id); // new Audio() with preload='auto' starts buffering
   }
 
   isPlaying() {
-    return Boolean(
-      (this.audio && !this.audio.ended && !this.audio.paused) ||
-      (this.utterance && window.speechSynthesis?.speaking && !window.speechSynthesis?.paused)
-    );
+    return Boolean(this.audio && !this.audio.ended && !this.audio.paused);
+  }
+
+  syncCaptionLayout() {
+    this.caption.closest('.game-shell')?.classList.toggle('has-caption', !this.caption.hidden);
   }
 
   update(dt) {
@@ -117,24 +133,20 @@ export class Narration {
 
   pause() {
     this.audio?.pause();
-    if (this.utterance && window.speechSynthesis?.speaking) window.speechSynthesis.pause();
   }
 
   resume() {
     if (!this.enabled) return;
     if (this.audio && !this.audio.ended) this.audio.play().catch(() => {});
-    else if (this.utterance) window.speechSynthesis?.resume();
   }
 
   stopAudio() {
-    this.playbackToken++;
-    if (this.audio) { this.audio.pause(); this.audio.src = ''; }
+    // pause only: the element stays cached (clearing src would throw the buffered audio away)
+    this.audio?.pause();
     this.audio = null;
-    if (this.utterance && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-    this.utterance = null;
   }
 
-  stop() { this.queue = []; this.current = null; this.stopAudio(); this.caption.hidden = true; }
+  stop() { this.queue = []; this.current = null; this.stopAudio(); this.caption.hidden = true; this.syncCaptionLayout(); }
   clearTranscript() { this.stop(); }
 }
 

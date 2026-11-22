@@ -1,7 +1,10 @@
+import { execFile } from 'node:child_process';
 import { cp, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
+const execFileAsync = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = resolve(root, 'public');
 const output = resolve(root, 'dist');
@@ -29,6 +32,7 @@ async function exists(path) {
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(source, output, { recursive: true });
+await execFileAsync(process.execPath, [resolve(root, 'scripts/generate-cv.mjs'), output]);
 
 const files = await filesUnder(output);
 const htmlFiles = files.filter((file) => extname(file) === '.html');

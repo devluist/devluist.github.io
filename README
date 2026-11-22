@@ -17,13 +17,27 @@ Open `http://localhost:3000`.
 pnpm build
 ```
 
-This regenerates the selectable-text PDF CV, copies `public/` to `dist/`, and validates internal HTML links.
+This copies `public/` to `dist/`, validates internal HTML links, and generates the selectable-text English and Spanish PDF CVs directly in `dist/`. The PDFs are generated artifacts and are not committed. Local development generates gitignored copies in `public/` before starting the server.
 
 ## Preview the production output
 
 ```sh
 pnpm preview
 ```
+
+## Tests
+
+Install Chromium for Playwright once, then run the complete local suite:
+
+```sh
+pnpm install
+just test-setup
+just test
+```
+
+The browser tests build `dist/` and serve it on port 4173. Individual suites are available through `just test-unit`, `just test-e2e`, and `just test-visual`.
+
+Homepage screenshots cover English and Spanish at desktop and mobile sizes. The visual baselines are committed so future runs can detect regressions. After an intentional visual change, review the site and update the baselines with `just test-visual-update`; review the resulting image diffs before committing them.
 
 ## Deploy to GitHub Pages
 
@@ -36,13 +50,14 @@ Deployment runs the production build before publishing `dist/` with `gh-pages`.
 ## Structure
 
 - `public/index.html`: default recruiter portfolio.
-- `public/i18n.js`: centralized English and Spanish interface, CV, level, and story content.
+- `public/i18n.js`: language selection, translation lookup, and DOM updates.
+- `public/i18n/`: English and Spanish interface, CV, level, and story content.
 - `public/site.js`: persistent language selection shared by every page.
 - `public/cv/`: accessible, printable HTML CV with English and Spanish PDF downloads.
 - `public/experiments/`: selector for alternate portfolio designs.
 - `public/experiments/grid/`: self-contained Canvas 2D experiment.
 - `public/experiments/game/`: narrated, self-contained Canvas 2D career adventure.
-- `scripts/generate-cv.mjs`: development-only English and Spanish PDF generator using PDFKit.
+- `scripts/generate-cv.mjs`: English and Spanish PDF generator using PDFKit, with output to `public/` for development or `dist/` for production.
 - `scripts/generate-narration.py`: optional English and Latin American Spanish Edge TTS generator; not needed to run or build the static site.
 - `scripts/build.mjs`: static build and internal-link validation.
 

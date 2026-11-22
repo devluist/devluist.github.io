@@ -98,105 +98,12 @@ ul {
   transform: translateY(0);
 }
 
-.site-header {
-  background: #0c3b2e;
-  color: var(--white);
-  border-bottom: 1px solid var(--dark-line);
-}
+/* Header markup and styles live in /shared-header.js + /shared-header.css so the
+ * home page, game, grid, and experiments share one header. */
 
-.header-inner {
-  min-height: 84px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.wordmark {
-  font-size: 1.5rem;
-  font-weight: 900;
-  letter-spacing: -0.08em;
-}
-
-.wordmark span,
 .hero h1 span,
 .contact-section h2 span {
   color: var(--lime);
-}
-
-.site-nav {
-  display: flex;
-  align-items: center;
-  gap: clamp(18px, 2.5vw, 36px);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.site-nav a:not(.nav-cv) {
-  color: #c5cec7;
-}
-
-.site-nav a:hover {
-  color: var(--lime);
-}
-
-.nav-cv {
-  padding: 9px 15px;
-  border: 1px solid #65736a;
-  border-radius: 999px;
-}
-
-.designs-menu {
-  position: relative;
-}
-
-.designs-menu summary {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border: 1px solid #65736a;
-  border-radius: 50%;
-  color: #c5cec7;
-  cursor: pointer;
-  list-style: none;
-}
-
-.designs-menu summary::-webkit-details-marker {
-  display: none;
-}
-
-.designs-menu summary:hover,
-.designs-menu[open] summary {
-  border-color: var(--lime);
-  color: var(--lime);
-}
-
-.designs-menu-items {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 14px);
-  right: 0;
-  display: grid;
-  min-width: 160px;
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--paper);
-  box-shadow: 0 14px 36px #0003;
-}
-
-.site-nav .designs-menu-items a {
-  padding: 10px 12px;
-  border-radius: 2px;
-  color: var(--ink);
-}
-
-.site-nav .designs-menu-items a:hover {
-  background: var(--paper-deep);
-  color: var(--forest);
 }
 
 .hero {
@@ -681,6 +588,15 @@ ul {
   letter-spacing: -0.045em;
 }
 
+.earlier-aka {
+  font-size: 0.5em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
 .earlier-card > p:not(.earlier-role, .earlier-stack) {
   max-width: 760px;
   color: var(--ink-soft);
@@ -741,15 +657,6 @@ ul {
   margin-top: 30px;
   color: #b7c1b9;
   font-size: 1.08rem;
-}
-
-.button-light {
-  background: var(--white);
-  color: var(--ink);
-}
-
-.button-light:hover {
-  background: var(--lime);
 }
 
 .text-link {
@@ -820,33 +727,6 @@ ul {
 
   html {
     scroll-padding-top: 24px;
-  }
-
-  .header-inner {
-    min-height: 0;
-    flex-wrap: wrap;
-    gap: 14px;
-    padding-block: 18px;
-  }
-
-  .wordmark {
-    display: none;
-  }
-
-  .site-nav {
-    flex: 1;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 0.65rem;
-  }
-
-  .site-nav a:nth-child(3),
-  .site-nav a:nth-child(4) {
-    display: none;
-  }
-
-  .nav-cv {
-    padding: 7px 11px;
   }
 
   .hero-grid {

@@ -8,10 +8,13 @@
 
 # testing
 /coverage
+/test-results
 
 # production
 /build
 /dist
+/public/assets/Luis_Tena-Senior_Software_Engineer.pdf
+/public/assets/Luis_Tena-Ingeniero_de_Software_Senior.pdf
 
 # misc
 .DS_Store
@@ -27,5 +30,6 @@ TODO
 backstory.md
 /docs/private
 .deprecated
+.playwright-mcp
 
 *.pyc

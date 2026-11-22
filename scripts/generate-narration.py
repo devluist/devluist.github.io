@@ -25,12 +25,39 @@ console.log(JSON.stringify(story.flatMap(chapter => chapter.cues)));
     return [(cue["id"], cue["text"]) for cue in json.loads(result.stdout)]
 
 
+LOUDNESS = "I=-19:TP=-2:LRA=7"
+# A healthy cue peaks around -2 dB; anything under this was mangled and must not ship.
+MIN_PEAK_DB = -6
+# Single-pass loudnorm misreads short TTS clips: sometimes it sees a huge phantom offset and
+# attenuates the file instead of normalizing it. Half a second of silence at each end makes the
+# analysis stable, so every cue gets the same treatment and the same loudness.
+PAD_SECONDS = .5
+
+
+def measure(path):
+    """Peak level of a finished file, so a bad pass fails loudly instead of shipping a quiet cue."""
+    result = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-i", str(path), "-af", "volumedetect", "-f", "null", "-"],
+        capture_output=True, text=True, check=True
+    )
+    line = next((item for item in result.stderr.splitlines() if "max_volume" in item), "")
+    return float(line.rsplit(":", 1)[-1].replace("dB", "").strip()) if line else -99
+
+
 def normalize(source, destination):
+    pad = int(PAD_SECONDS * 1000)
+    chain = (
+        f"adelay={pad}|{pad},apad=pad_dur={PAD_SECONDS},{f'loudnorm={LOUDNESS}'},"
+        f"atrim=start={PAD_SECONDS},asetpts=N/SR/TB"
+    )
     subprocess.run([
         "ffmpeg", "-y", "-loglevel", "error", "-i", str(source),
-        "-af", "loudnorm=I=-19:TP=-2:LRA=7",
+        "-af", chain, "-ar", "24000",
         "-codec:a", "libmp3lame", "-b:a", "64k", str(destination)
     ], check=True)
+    peak = measure(destination)
+    if peak < MIN_PEAK_DB:
+        raise ValueError(f"normalized cue is too quiet ({peak:.1f} dB peak)")
 
 
 def pronounce(text, language):
