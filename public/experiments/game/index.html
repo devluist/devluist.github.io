@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Build. Break. Learn. A short, narrated career adventure through the products, mistakes, and lessons of software engineer Luis Tena."><meta name="theme-color" content="#0c3b2e">
+  <link rel="icon" href="/assets/images/favicon.ico"><link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/palette.css"><link rel="stylesheet" href="/experiments/game/game.css"><link rel="stylesheet" href="/language.css"><script type="module" src="/site.js"></script><script type="module" src="/experiments/game/game.js"></script>
+  <title>Build. Break. Learn. — Luis Tena</title>
+</head>
+<body data-page="game">
+  <header class="game-header">
+    <a class="brand" href="/" data-i18n-aria-label="game.homeLabel" aria-label="Luis Tena, home">LT<span>.</span></a><p class="game-title" data-i18n="game.title">BUILD. BREAK. LEARN.</p>
+    <nav data-i18n-aria-label="game.navLabel" aria-label="Portfolio navigation"><a href="/" data-i18n="game.home">Home</a><a href="/experiments/" data-i18n="game.other">Other designs</a></nav>
+    <div class="language-switch" role="group" data-i18n-aria-label="language.label" aria-label="Language"><button type="button" data-set-language="en">EN</button><button type="button" data-set-language="es">ES</button></div>
+  </header>
+  <main class="game-main">
+    <section class="game-shell" data-i18n-aria-label="game.shellLabel" aria-label="Build. Break. Learn. career game">
+      <div class="hud" id="hud" hidden>
+        <div class="chapter-label"><span id="chapter-number">00</span><strong id="chapter-name" data-i18n="game.initialChapter">The four paths</strong></div>
+        <div class="hud-status"><span id="objective" data-i18n="game.initialObjective">Find your path</span><span class="hearts" id="hearts" aria-label="3 lives">♥ ♥ ♥</span></div>
+        <div class="hud-actions"><button id="sound-button" class="icon-button" type="button" data-i18n="game.soundOff" data-i18n-aria-label="game.narrationOn" data-i18n-title="game.narration" aria-label="Turn narration on" title="Narration">Sound off</button><button id="pause-button" class="icon-button" type="button" data-i18n="game.pause">Pause</button></div>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="game-canvas" width="960" height="540" tabindex="0" role="img" data-i18n-aria-label="game.canvasLabel" aria-label="A horizontal career adventure. Use the on-screen controls or arrow keys to move, Space to jump, and X to use your ability."></canvas><div class="scanlines" aria-hidden="true"></div>
+        <section class="overlay start-overlay" id="start-screen" aria-labelledby="game-heading">
+          <div class="start-art" aria-hidden="true"><span>{</span><i>LT</i><span>}</span></div><p class="eyebrow" data-i18n="game.eyebrow">A VERY SMALL CAREER ADVENTURE</p><h1 id="game-heading" data-i18n-html="game.heading">Build.<br>Break. <em>Learn.</em></h1><p class="start-copy" data-i18n="game.startCopy">From choosing Python to directing AI. The products, mistakes, and lessons between.</p>
+          <div class="start-actions"><button class="primary-button" id="start-sound" type="button" data-i18n="game.playSound">Play with narration</button><button class="secondary-button" id="start-muted" type="button" data-i18n="game.playMuted">Play muted</button></div>
+          <button class="text-button" id="start-restart" type="button" style="display:block;margin:10px auto 0;" data-i18n="game.restart">Restart from beginning</button>
+          <button class="text-button watch-button" id="start-watch" type="button"><span data-i18n="game.watch">Watch the story</span> ▶</button>
+          <button class="text-button chapter-open" id="chapters-button" type="button" data-i18n="game.chapters" hidden>Chapter select</button><p class="time-hint" data-i18n="game.time">About 6–10 minutes · Progress saves locally</p>
+        </section>
+        <section class="overlay compact-overlay" id="pause-screen" aria-labelledby="pause-heading" hidden>
+          <p class="eyebrow" data-i18n="game.pauseEyebrow">TAKE A BREATH</p><h2 id="pause-heading" data-i18n="game.paused">Paused</h2><button class="primary-button" id="resume-button" type="button" data-i18n="game.resume">Keep building</button><button class="secondary-button" id="restart-button" type="button" data-i18n="game.restart">Restart chapter</button><button class="secondary-button" id="pause-watch-button" type="button" data-i18n="game.watch">Watch the story</button><button class="text-button" id="transcript-button" type="button" data-i18n="game.transcript">Read transcript</button><button class="text-button chapter-open" id="pause-chapters-button" type="button" data-i18n="game.chapters">Chapter select</button><button class="text-button" id="motion-button" type="button" aria-pressed="false" data-i18n="game.motionOff">Reduced motion: off</button><a class="text-button" href="/" data-i18n="game.return">Return home</a>
+        </section>
+        <section class="overlay compact-overlay lesson-overlay" id="lesson-screen" aria-labelledby="lesson-text" hidden>
+          <p class="eyebrow"><span data-i18n="game.lessonEyebrow">LESSON</span> · <span id="lesson-chapter"></span></p><h2 id="lesson-text"></h2><p class="lesson-result" id="lesson-result" hidden></p><p class="lesson-proof" id="lesson-proof"></p><button class="primary-button" id="lesson-continue" type="button" data-i18n="game.lessonContinue">Continue</button>
+        </section>
+        <section class="overlay compact-overlay" id="gameover-screen" aria-labelledby="gameover-heading" hidden><p class="eyebrow" data-i18n="game.gameoverEyebrow">A BUG, NOT AN ENDING</p><h2 id="gameover-heading" data-i18n="game.gameoverTitle">Try another approach.</h2><p data-i18n="game.gameoverText">Every engineer has been here.</p><button class="primary-button" id="retry-button" type="button" data-i18n="game.retry">Retry chapter</button></section>
+        <section class="overlay compact-overlay" id="complete-screen" aria-labelledby="complete-heading" hidden>
+          <p class="eyebrow" data-i18n="game.completeEyebrow">TO BE CONTINUED</p><h2 id="complete-heading" data-i18n-html="game.completeTitle">Still building.<br>Still learning.</h2><p data-i18n="game.completeText">AI expands what one engineer can deliver. The engineer still owns the problem, the quality, and the consequences.</p>
+          <div class="complete-links"><div class="complete-actions"><a class="primary-button" href="/#experience" data-i18n="game.viewExperience">View experience</a><a class="secondary-button" href="/assets/Luis_Tena-Senior_Software_Engineer.pdf" download data-i18n="game.download" data-i18n-href="cv.pdfPath">Download CV</a></div><div class="complete-secondary"><a class="text-button" href="https://github.com/devluist" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a class="text-button" href="mailto:des.luistena@gmail.com" data-i18n="game.contact">Contact me</a><button class="text-button chapter-open" id="replay-button" type="button" data-i18n="game.replay">Replay a chapter</button></div></div>
+        </section>
+        <div class="chapter-card" id="chapter-card" hidden aria-live="polite"><span id="chapter-card-number">CHAPTER 01</span><strong id="chapter-card-title">Find the need</strong><small id="chapter-card-subtitle">Hire in Venezuela · 2014</small></div>
+        <div class="toast" id="toast" hidden aria-live="polite"></div>
+      </div>
+      <div class="caption" id="caption" hidden aria-live="polite"><span class="caption-label" data-i18n="game.narrator">NARRATOR</span><span id="caption-text"></span></div>
+      <div class="touch-controls" id="touch-controls" hidden data-i18n-aria-label="game.touchLabel" aria-label="Touch game controls"><div class="direction-controls"><button type="button" data-control="left" data-i18n-aria-label="game.left" aria-label="Move left">←</button><button type="button" data-control="right" data-i18n-aria-label="game.right" aria-label="Move right">→</button></div><div class="action-controls"><button type="button" data-control="ability" data-i18n-aria-label="game.ability" aria-label="Use ability">X<small data-i18n="game.abilityShort">ABILITY</small></button><button type="button" data-control="jump" data-i18n-aria-label="game.jump" aria-label="Jump">↑<small data-i18n="game.jumpShort">JUMP</small></button></div></div>
+    </section>
+    <div class="game-footer"><p class="controls-hint" data-i18n-html="game.controls">Move <kbd>←</kbd><kbd>→</kbd> · Jump <kbd>Space</kbd> · Ability <kbd>X</kbd></p><p class="below-game" id="below-game" data-i18n="game.below">Headphones recommended. Captions and a transcript are always available.</p></div>
+  </main>
+  <dialog id="chapters-dialog" class="game-dialog" aria-labelledby="chapters-heading"><div class="dialog-heading"><h2 id="chapters-heading" data-i18n="game.chaptersTitle">Choose a chapter</h2><button type="button" data-close="chapters-dialog" data-i18n-aria-label="game.closeChapters" aria-label="Close chapter select">×</button></div><div id="chapter-list" class="chapter-list"></div></dialog>
+  <dialog id="transcript-dialog" class="game-dialog transcript-dialog" aria-labelledby="transcript-heading"><div class="dialog-heading"><h2 id="transcript-heading" data-i18n="game.transcriptTitle">Story transcript</h2><button type="button" data-close="transcript-dialog" data-i18n-aria-label="game.closeTranscript" aria-label="Close transcript">×</button></div><p data-i18n="game.transcriptIntro">Follow the story without audio. Cues appear as you move through each chapter.</p><div id="transcript-content"></div></dialog>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An isolated scroll-driven grid experiment by Luis Tena, rendered with Canvas 2D."><meta name="theme-color" content="#20241f">
+  <link rel="icon" href="/assets/images/favicon.ico"><link rel="preload" href="/assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/experiments/grid/grid.css"><link rel="stylesheet" href="/language.css"><script type="module" src="/site.js"></script><script type="module" src="/experiments/grid/grid.js"></script>
+  <title>Grid Study — Luis Tena Lab</title>
+</head>
+<body data-page="grid">
+  <a class="skip-link" href="#study" data-i18n="grid.skip">Skip the visual introduction</a><canvas id="grid-canvas" aria-hidden="true"></canvas>
+  <header class="lab-header"><a class="lab-brand" href="/" data-i18n-aria-label="site.homeLabel">LT<span>.</span></a><p data-i18n="grid.study">Visual study / 001</p><a class="back-link" href="/experiments/" data-i18n-html="grid.other">Other designs <span aria-hidden="true">↗</span></a><div class="language-switch" role="group" data-i18n-aria-label="language.label"><button type="button" data-set-language="en">EN</button><button type="button" data-set-language="es">ES</button></div></header>
+  <div class="scroll-meter" aria-hidden="true"><span></span></div>
+  <main id="study" class="study">
+    <section class="scene scene-intro" aria-labelledby="scene-one"><div class="scene-copy"><p class="scene-index" data-i18n="grid.activation">001 / Activation</p><h1 id="scene-one" data-i18n-html="grid.title1">Order.<br>Then<br><span>color.</span></h1><p data-i18n="grid.text1">A black field becomes a responsive system of cells. Scroll controls the state; the content remains ordinary, readable HTML.</p><p class="scroll-cue" data-i18n-html="grid.scroll">Scroll to activate <span aria-hidden="true">↓</span></p></div></section>
+    <section class="scene scene-right" aria-labelledby="scene-two"><div class="scene-copy"><p class="scene-index" data-i18n="grid.rhythm">002 / Rhythm</p><h2 id="scene-two" data-i18n-html="grid.title2">Every cell<br>keeps its<br>own time.</h2><p data-i18n="grid.text2">A bottom-to-top threshold, a horizontal offset, and deterministic variation turn one scroll position into thousands of small, independent transitions.</p></div></section>
+    <section class="scene" aria-labelledby="scene-three"><div class="scene-copy"><p class="scene-index" data-i18n="grid.depth">003 / Depth</p><h2 id="scene-three" data-i18n-html="grid.title3">A transition<br>inside the<br>transition.</h2><p data-i18n="grid.text3">Each cell fills from its own bottom edge. The larger wave moves across the viewport while a second transition happens inside every block.</p></div></section>
+    <section class="scene scene-right scene-final" aria-labelledby="scene-four"><div class="scene-copy"><p class="scene-index" data-i18n="grid.restraint">004 / Restraint</p><h2 id="scene-four" data-i18n-html="grid.title4">One canvas.<br>No framework.<br>Easy to remove.</h2><p data-i18n="grid.text4">This experiment is isolated from the recruiter portfolio. It uses native scrolling, scales its grid to the viewport, and becomes a static composition when reduced motion is preferred.</p><a class="return-link" href="/" data-i18n-html="grid.return">Return to the work <span aria-hidden="true">↗</span></a></div></section>
+  </main>
+</body>
+</html>

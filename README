@@ -1,16 +1,58 @@
+# Luis Tena portfolio
 
-## Build
+Recruiter-focused static portfolio, printable CV, and isolated visual experiments. The public site has no runtime dependencies or external asset services.
 
-pnpm run build
+## Local development
 
+```sh
+pnpm install
+pnpm dev
+```
 
-## Deploy to gh-pages branch
+Open `http://localhost:3000`.
 
-pnpm run deploy
+## Production build
 
-@nestjs/cli 9.2.0
-@strapi/typescript-utils 4.9.2
-@vscode/vsce 2.24.0
-gatsby-cli 5.8.0
-nx 16.6.0
-strapi 3.6.11
+```sh
+pnpm build
+```
+
+This regenerates the selectable-text PDF CV, copies `public/` to `dist/`, and validates internal HTML links.
+
+## Preview the production output
+
+```sh
+pnpm preview
+```
+
+## Deploy to GitHub Pages
+
+```sh
+pnpm deploy
+```
+
+Deployment runs the production build before publishing `dist/` with `gh-pages`.
+
+## Structure
+
+- `public/index.html`: default recruiter portfolio.
+- `public/i18n.js`: centralized English and Spanish interface, CV, level, and story content.
+- `public/site.js`: persistent language selection shared by every page.
+- `public/cv/`: accessible, printable HTML CV with English and Spanish PDF downloads.
+- `public/experiments/`: selector for alternate portfolio designs.
+- `public/experiments/grid/`: self-contained Canvas 2D experiment.
+- `public/experiments/game/`: narrated, self-contained Canvas 2D career adventure.
+- `scripts/generate-cv.mjs`: development-only English and Spanish PDF generator using PDFKit.
+- `scripts/generate-narration.py`: optional English and Latin American Spanish Edge TTS generator; not needed to run or build the static site.
+- `scripts/build.mjs`: static build and internal-link validation.
+
+## Narration
+
+Prerecorded narration is organized by language in `public/experiments/game/audio/en/` and `public/experiments/game/audio/es/`. Both use Edge TTS: English uses `en-US-GuyNeural`; Spanish uses the neutral Latin American `es-MX-JorgeNeural` voice. With `uv`, `just`, and FFmpeg installed, regenerate either complete set with:
+
+```sh
+just narration-en
+just narration-es
+```
+
+To regenerate one cue after editing its text, use for example `just narration-cue es paths-1`. The shared `uv` dependency group and `uv.lock` make both languages reproducible. Edge TTS is used only during development; the site serves local static MP3s. If a localized MP3 is unavailable, Spanish narration falls back to the visitor's browser speech synthesizer, with captions and the full transcript always available.

@@ -1,14 +1,18 @@
 {
-  "homepage": "https://devluist.github.io",
+  "homepage": "https://luistena.is-a.dev",
   "name": "lt-brand",
   "version": "2.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "node node_modules/tailwindcss/dist/lib.js -w -i tw-input/main.css -o public/main.css",
-    "deploy": "gh-pages -d public"
+    "dev": "python3 -m http.server 3000 --directory public",
+    "generate:cv": "node scripts/generate-cv.mjs",
+    "build": "pnpm run generate:cv && node scripts/build.mjs",
+    "preview": "python3 -m http.server 3000 --directory dist",
+    "deploy": "pnpm run build && gh-pages -d dist"
   },
   "devDependencies": {
     "gh-pages": "6.3.0",
-    "tailwindcss": "^4.0.13"
+    "pdfkit": "^0.21.0"
   }
 }

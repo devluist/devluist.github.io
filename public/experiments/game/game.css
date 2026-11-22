@@ -1,0 +1,191 @@
+@font-face {
+  font-family: Roboto;
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/assets/fonts/roboto-latin.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light;
+  --ink: var(--palette-forest);
+  --paper: var(--palette-paper);
+  --accent: var(--palette-gold);
+  --terracotta: var(--palette-amber);
+  --muted: #d0dbd0;
+  --page-muted: #5f655c;
+  --line: var(--palette-sage);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
+body { min-height: 100svh; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+
+.game-header { min-height: 84px; display: flex; align-items: center; gap: 28px; padding: 12px clamp(18px, 4vw, 60px); border-bottom: 1px solid var(--line); background: var(--ink); color: var(--paper); }
+.brand { font: 900 34px/1 Roboto, sans-serif; letter-spacing: -2px; }
+.brand span { color: var(--accent); }
+.game-title { font-size: 13px; letter-spacing: 1.5px; margin: 0 auto 0 0; color: var(--muted); }
+.game-header nav { display: flex; gap: 24px; font-size: 14px; }
+.game-header nav a:hover { color: var(--accent); }
+.game-header .language-switch { color: var(--paper); }
+.game-main { width: min(1600px, 100%); margin: auto; padding: clamp(14px, 2vw, 28px); }
+.game-shell { position: relative; color: var(--paper); }
+.hud { min-height: 80px; display: flex; align-items: center; gap: 28px; padding: 12px 20px; background: var(--palette-forest); border: 1px solid var(--line); border-bottom: 0; font-size: 16px; }
+.chapter-label { display: flex; align-items: center; gap: 14px; min-width: 260px; }
+.chapter-label strong { text-transform: uppercase; letter-spacing: .5px; font-size: 15px; }
+.chapter-label > span { color: var(--accent); }
+.hud-status { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex: 1; color: var(--muted); font-size: 15px; }
+.hearts { color: var(--terracotta); letter-spacing: 10px; white-space: nowrap; font-size: 22px; }
+.hud-actions { display: flex; gap: 12px; }
+.icon-button { min-height: 48px; padding: 9px 16px; border: 1px solid var(--palette-sage); background: transparent; color: var(--paper); font-size: 15px; }
+.icon-button:hover, .icon-button:focus-visible { border-color: var(--accent); color: var(--accent); }
+.stage { position: relative; width: auto; max-width: 100%; aspect-ratio: 16/9; max-height: calc(100svh - 160px); margin: auto; overflow: hidden; background: #0a1628; border: 1px solid var(--line); }
+canvas { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.scanlines { position: absolute; inset: 0; pointer-events: none; opacity: .045; background: repeating-linear-gradient(0deg, transparent 0, transparent 3px, #fff 4px); }
+.overlay { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: clamp(20px, 5vw, 70px); background: radial-gradient(circle at 50% 35%, #2b4c72ee, #0a1628fa 72%); overflow-y: auto; }
+.start-art { display: flex; align-items: center; gap: 14px; color: var(--accent); font-size: 30px; margin-bottom: 12px; }
+.start-art i { display: grid; place-items: center; width: 58px; height: 58px; background: var(--accent); color: var(--ink); font: 900 24px Roboto, sans-serif; font-style: normal; box-shadow: 6px 6px 0 var(--palette-amber); }
+.eyebrow { color: var(--accent); font-size: 10px; letter-spacing: 2.5px; margin: 0 0 12px; }
+.overlay h1 { font: 900 clamp(42px, 6.6vw, 78px)/.98 Roboto, sans-serif; letter-spacing: -.055em; margin: 0; }
+html[lang="es"] .overlay h1 { font-size: clamp(38px, 5.7vw, 68px); }
+.overlay h1 em { color: var(--accent); font-style: normal; }
+.start-copy { max-width: 570px; color: #d4d3c8; font: 400 clamp(13px, 1.6vw, 17px)/1.55 Roboto, sans-serif; margin: 20px 0; }
+.start-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.primary-button, .secondary-button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 20px; border: 1px solid var(--accent); font-size: 15px; font-weight: 700; }
+.primary-button { background: var(--accent); color: var(--ink); }
+.primary-button:hover { background: var(--palette-white); }
+.secondary-button { background: transparent; color: var(--paper); }
+.secondary-button:hover { background: #6d977355; }
+.text-button { display: inline-block; border: 0; background: none; color: var(--muted); padding: 11px; text-decoration: underline; text-underline-offset: 5px; font-size: 14px; }
+.text-button:hover { color: var(--accent); }
+.game-footer { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 24px; margin-top: 12px; }
+.controls-hint { font-size: 14px; color: var(--page-muted); margin: 0; }
+kbd { padding: 3px 7px; border: 1px solid #7b8276; border-radius: 3px; margin-left: 6px; font-size: 14px; }
+.time-hint { font-size: 12px; color: #a2a79b; margin: 8px 0; }
+.compact-overlay h2 { font: 850 clamp(30px, 5vw, 58px)/1.05 Roboto, sans-serif; letter-spacing: -.035em; margin: 0 0 18px; }
+.compact-overlay > p:not(.eyebrow) { max-width: 580px; font: 18px/1.5 Roboto, sans-serif; color: #d4d3c8; margin: 0 0 18px; }
+.compact-overlay > button, .compact-overlay > a { min-width: 250px; margin: 5px; font-size: 15px; }
+.watch-button { margin-top: 4px; color: var(--paper); }
+.lesson-overlay h2 { max-width: 760px; font-size: clamp(26px, 4vw, 44px); }
+.lesson-overlay .lesson-result { color: var(--accent); font-weight: 700; }
+.lesson-overlay .lesson-proof { max-width: 560px; font-size: 13px; color: #b9c3cf; border-left: 3px solid var(--accent); padding-left: 12px; text-align: left; }
+.complete-links { display: grid; gap: 7px; max-width: 600px; }
+.complete-actions, .complete-secondary { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; }
+.complete-links .text-button { min-width: auto; }
+.chapter-card { position: absolute; z-index: 6; top: 16%; left: 8%; padding: 16px 20px; background: #0a1628ed; border-left: 4px solid var(--accent); box-shadow: 8px 8px 0 #0003; pointer-events: none; }
+.chapter-card span, .chapter-card small { display: block; font-size: 10px; color: var(--accent); letter-spacing: 1px; }
+.chapter-card strong { display: block; font: 750 26px Roboto, sans-serif; margin: 6px 0; }
+.chapter-card small { color: #d4d3c8; letter-spacing: 0; }
+.caption { position: absolute; z-index: 7; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(740px, 86%); padding: 11px 16px; background: #0a1628f2; border: 1px solid #2b4c72; color: #fff; text-align: center; font: 500 clamp(11px, 1.5vw, 15px)/1.45 Roboto, sans-serif; pointer-events: none; }
+.caption-label { display: block; color: var(--accent); font: 8px/1.4 ui-monospace, monospace; letter-spacing: 2px; margin-bottom: 3px; }
+#caption-text { display: block; }
+.toast { position: absolute; z-index: 7; top: 20px; left: 50%; transform: translateX(-50%); max-width: 90%; padding: 8px 14px; background: var(--paper); color: var(--ink); font-size: 11px; font-weight: 700; text-align: center; white-space: nowrap; }
+.touch-controls { display: none; justify-content: space-between; align-items: center; padding: 12px 4px 0; user-select: none; touch-action: none; }
+.direction-controls, .action-controls { display: flex; gap: 10px; }
+.touch-controls button { width: 64px; height: 58px; border: 1px solid #737c6f; background: #30382e; color: var(--paper); font-size: 23px; border-radius: 5px; touch-action: none; }
+.touch-controls button:active, .touch-controls button.active { background: var(--accent); color: var(--ink); }
+.touch-controls small { display: block; font-size: 7px; letter-spacing: 1px; }
+.below-game { text-align: center; color: var(--page-muted); font-size: 13px; margin: 0; }
+.game-dialog { width: min(700px, calc(100% - 30px)); max-height: 85svh; padding: 24px; background: #252c23; color: var(--paper); border: 1px solid #737c6f; box-shadow: 0 20px 80px #0009; }
+.game-dialog::backdrop { background: #11150fda; }
+.dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.dialog-heading h2 { font: 750 30px Roboto, sans-serif; margin: 0; }
+.dialog-heading button { border: 0; background: none; color: var(--paper); font-size: 36px; }
+.chapter-list { display: grid; gap: 7px; margin-top: 18px; }
+.chapter-choice { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px; text-align: left; background: #333a2f; color: var(--paper); border: 1px solid #596151; }
+.chapter-choice:hover:not(:disabled) { border-color: var(--accent); }
+.chapter-choice:disabled { opacity: .48; cursor: not-allowed; }
+.chapter-choice > span { color: var(--accent); }
+.chapter-choice strong { display: block; font-size: 12px; }
+.chapter-choice small { display: block; color: var(--muted); margin-top: 4px; }
+.transcript-dialog > p { font: 13px/1.5 Roboto, sans-serif; color: var(--muted); }
+.transcript-chapter h3 { color: var(--accent); font-size: 12px; margin-top: 24px; }
+.transcript-chapter p { font: 14px/1.55 Roboto, sans-serif; color: #deded3; padding-left: 14px; border-left: 2px solid #596151; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 1000px) {
+  .game-title { display: none; }
+  .game-header nav { margin-left: auto; }
+}
+
+@media (min-width: 761px) and (pointer: fine) {
+  .hud { position: absolute; z-index: 8; top: 4px; left: 4px; right: 4px; background: #0c3b2ef2; border: 1px solid var(--line); }
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .touch-controls:not([hidden]) { display: flex; }
+  .game-header { min-height: 64px; padding: 10px 14px; gap: 16px; }
+  .game-header nav { margin-left: auto; gap: 14px; font-size: 11px; }
+  .game-header .language-switch button { min-width: 27px; min-height: 25px; padding: 4px 5px; }
+  .game-main { padding: 10px; }
+  .hud { flex-wrap: wrap; gap: 8px; padding: 8px 10px; }
+  .chapter-label { min-width: 0; flex: 1; }
+  .chapter-label strong { font-size: 10px; }
+  .hud-status { order: 3; flex-basis: 100%; font-size: 11px; }
+  .hud-actions { gap: 6px; }
+  .icon-button { font-size: 10px; padding: 5px 8px; min-height: 34px; }
+  .stage { max-height: none; }
+  .overlay { padding: 16px; }
+  .start-art { display: none; }
+  .overlay h1, html[lang="es"] .overlay h1 { font-size: clamp(31px, 8vw, 54px); letter-spacing: -.045em; }
+  .start-copy { font-size: 12px; margin: 12px 0; max-width: 460px; }
+  .eyebrow { font-size: 8px; margin-bottom: 8px; }
+  .primary-button, .secondary-button { min-height: 38px; padding: 9px 13px; font-size: 10px; }
+  .game-footer { display: none; }
+  .time-hint { font-size: 8px; }
+  .compact-overlay h2 { font-size: 30px; margin-bottom: 9px; }
+  .compact-overlay > p:not(.eyebrow) { font-size: 12px; margin-bottom: 9px; }
+  .compact-overlay > button, .compact-overlay > a { min-width: 200px; margin: 1px; }
+  .compact-overlay .text-button { padding: 6px; }
+  .caption { position: relative; left: auto; bottom: auto; transform: none; width: 100%; max-width: none; margin-top: 8px; padding: 9px 12px; font-size: 11px; }
+  .chapter-card { top: 8%; left: 5%; padding: 10px 13px; }
+  .chapter-card strong { font-size: 18px; }
+  .below-game { display: none; }
+}
+
+@media (max-width: 480px) and (orientation: portrait) {
+  .stage { aspect-ratio: 4/3; }
+  canvas { object-fit: fill; }
+  .start-copy { max-width: 340px; }
+  .start-actions { gap: 6px; }
+  .overlay h1, html[lang="es"] .overlay h1 { font-size: clamp(30px, 9vw, 42px); }
+  .time-hint { margin: 3px; }
+  .touch-controls { padding-top: 8px; }
+  .touch-controls button { width: 58px; height: 54px; }
+  .toast { white-space: normal; }
+}
+
+@media (max-height: 650px) and (orientation: landscape) {
+  .game-header { min-height: 42px; padding-block: 5px; }
+  .game-main { padding: 6px; }
+  .stage { max-height: calc(100svh - 112px); width: auto; }
+  .hud { position: absolute; z-index: 8; top: 4px; left: 4px; right: 4px; background: #20241fbb; border: 0; pointer-events: none; }
+  .hud button { pointer-events: auto; }
+  .hud-status { display: none; }
+  .touch-controls { position: absolute; z-index: 8; left: 14px; right: 14px; bottom: 14px; padding: 0; pointer-events: none; }
+  .touch-controls button { pointer-events: auto; opacity: .8; width: 56px; height: 50px; }
+  .below-game { display: none; }
+  .caption { font-size: 10px; }
+  .overlay h1, html[lang="es"] .overlay h1 { font-size: 40px; }
+  .start-copy { margin: 8px 0; }
+  .start-art, .time-hint { display: none; }
+}
+
+@media (max-height: 650px) and (orientation: landscape) and (pointer: fine) and (min-width: 761px) {
+  .caption { bottom: 6px; max-width: 60%; }
+}
+
+@media (max-height: 650px) and (orientation: landscape) and (pointer: coarse), (max-height: 650px) and (orientation: landscape) and (max-width: 760px) {
+  .stage { width: 100%; height: calc(100svh - 54px); max-height: none; aspect-ratio: auto; }
+  .touch-controls { top: calc(100svh - 118px); bottom: auto; }
+  canvas { object-fit: fill; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+  .scanlines { display: none; }
+}
