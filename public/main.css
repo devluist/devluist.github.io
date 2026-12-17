@@ -462,7 +462,7 @@ ul {
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 
@@ -473,10 +473,6 @@ ul {
   padding: clamp(28px, 4vw, 48px);
   background: #f1efe6;
   color: var(--ink);
-}
-
-.product-card-accent {
-  background: var(--lime);
 }
 
 .product-meta {
